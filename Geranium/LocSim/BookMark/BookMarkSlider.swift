@@ -441,10 +441,10 @@ struct LocationListView: View {
                     Divider()
                 }
                 Button { share() } label: { Label(L("Xuất file (.txt)", "Export file (.txt)"), systemImage: "square.and.arrow.up") }
-                Button { copyText() } label: { Label(L("Sao chép văn bản", "Copy as text"), systemImage: "doc.on.doc") }
+                Button { copyText() } label: { Label(L("Sao chép danh sách địa điểm", "Copy place list"), systemImage: "doc.on.doc") }
                 Divider()
                 Button { showImporter = true } label: { Label(L("Nhập từ file", "Import from file"), systemImage: "square.and.arrow.down") }
-                Button { showPaste = true } label: { Label(L("Dán văn bản", "Paste text"), systemImage: "doc.on.clipboard") }
+                Button { showPaste = true } label: { Label(L("Dán danh sách địa điểm", "Paste place list"), systemImage: "doc.on.clipboard") }
                 if list == .history {
                     Divider()
                     Menu {
@@ -865,7 +865,7 @@ struct PasteImportView: View {
                 .buttonStyle(.bordered)
             }
             .padding()
-            .navigationTitle(L("Dán văn bản", "Paste text"))
+            .navigationTitle(L("Dán danh sách địa điểm", "Paste place list"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { Button(L("Huỷ", "Cancel")) { dismiss() } }
