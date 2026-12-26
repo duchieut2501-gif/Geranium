@@ -25,7 +25,10 @@ jobs:
 
       - name: Install ldid, make, Theos
         run: |
-          brew install ldid make xz
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          brew install ldid make xz || true      # a failed 'brew link' of a dependency must not stop the build
+          command -v ldid >/dev/null || brew link --overwrite ldid
+          ldid 2>&1 | head -1 || true
           echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
           git clone --recursive --depth 1 https://github.com/theos/theos.git $HOME/theos
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
