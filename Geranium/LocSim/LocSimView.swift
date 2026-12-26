@@ -167,6 +167,7 @@ struct LocSimView: View {
         .onChange(of: tab) { newTab in
             if newTab == .places { placesTab = .favorites }   // always open on Favourites
         }
+        .onOpenURL { url in handleShared(url) }      // from the share sheet (Apple Maps / Google Maps)
         .onReceive(NotificationCenter.default.publisher(for: .simStoppedFromPiP)) { _ in
             withAnimation(.easeInOut(duration: 0.2)) { isFaking = false }
         }
@@ -393,6 +394,25 @@ struct LocSimView: View {
     }
 
     /// Fakes the location and logs it in History.
+    /// locationsimulator://sim?lat=..&lng=..&name=..  or  //save?...
+    private func handleShared(_ url: URL) {
+        guard url.scheme == "locationsimulator",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let lat = Double(items.first(where: { $0.name == "lat" })?.value ?? ""),
+              let lng = Double(items.first(where: { $0.name == "lng" })?.value ?? "") else { return }
+        let name = items.first(where: { $0.name == "name" })?.value ?? ""
+        let wgs = CLLocationCoordinate2D(latitude: lat, longitude: lng)
+        tab = .map
+        focus(CoordTransform.wgs84ToGcj02(wgs))
+        if url.host == "save" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                savePin = PlaceEdit(mode: .newBookmark, list: .bookmarks, item: Bookmark(name: name, lat: lat, long: lng))
+            }
+        } else {
+            fake(wgs: wgs)
+        }
+    }
+
     private func fake(wgs: CLLocationCoordinate2D) {
         HopRunner.shared.stop()
         RouteRunner.shared.stop()
